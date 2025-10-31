@@ -1,0 +1,35 @@
+<!-- Save as index.html -->
+<!doctype html>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Just Shop</title>
+<style>body{font-family:Inter;margin:0;background:#02101a;color:#e6eef6;display:flex;justify-content:center;padding:24px} .card{background:#071827;padding:16px;border-radius:12px;width:100%;max-width:600px} input,select{padding:8px;border-radius:8px;border:none;background:#081826;color:#e6eef6} button{padding:8px;border-radius:8px;border:none;background:#06b6d4;color:#012;cursor:pointer} ul{list-style:none;padding:0;margin:12px 0} li{padding:8px;background:#0b2b3a;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between}</style>
+</head><body>
+<div class="card">
+  <h2>Just Shop</h2>
+  <div style="display:flex;gap:8px">
+    <input id="item" placeholder="Item name">
+    <select id="cat"><option>Groceries</option><option>Household</option><option>Produce</option><option>Other</option></select>
+    <button id="add">Add</button>
+  </div>
+  <ul id="list"></ul>
+  <button id="clear">Clear Bought</button>
+</div>
+
+<script>
+const add=document.getElementById('add'), list=document.getElementById('list'), clear=document.getElementById('clear');
+let items = JSON.parse(localStorage.getItem('js_items')) || [];
+function save(){ localStorage.setItem('js_items', JSON.stringify(items)); render(); }
+add.onclick=()=>{ const name=document.getElementById('item').value.trim(); const cat=document.getElementById('cat').value; if(!name) return; items.unshift({id:Date.now(),name,cat,bought:false}); document.getElementById('item').value=''; save(); }
+function toggle(id){ items = items.map(i=> i.id===id? {...i,bought:!i.bought}:i); save(); }
+function removeBought(){ items = items.filter(i=>!i.bought); save(); }
+clear.onclick=removeBought;
+function render(){
+  list.innerHTML=''; items.forEach(i=>{
+    const li=document.createElement('li'); li.innerHTML = `<div><strong>${i.name}</strong><div style="font-size:12px;color:#9fb4d9">${i.cat}</div></div>
+      <div><button onclick="toggle(${i.id})">${i.bought ? '✔️' : '🟦'}</button></div>`;
+    list.appendChild(li);
+  });
+}
+window.toggle = toggle;
+render();
+</script>
+</body></html>
